@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Astral Vanguard — Space Shooter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Astral Vanguard Space Shooter Canvas"></canvas>
+
+    <!-- Top HUD -->
+    <header id="hud-top" class="hud-layer hidden">
+      <div class="hud-panel hud-left">
+        <div class="stat-block">
+          <span class="stat-label">HULL / SHIELD</span>
+          <div class="bar-track hull-track">
+            <div id="hp-bar-fill" class="bar-fill hp-fill"></div>
+            <span id="hp-text" class="bar-text">100 / 100</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="mini-stat">
+            <span class="stat-label">DASH [SHIFT]</span>
+            <div class="bar-track dash-track">
+              <div id="dash-bar-fill" class="bar-fill dash-fill"></div>
+            </div>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-label">NOVA [X]</span>
+            <div id="nova-pips" class="nova-pips"></div>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-label">ALLIES</span>
+            <div id="ally-pips" class="ally-pips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-panel hud-center">
+        <div class="level-badge">
+          <span class="sector-tag">SECTOR</span>
+          <span id="level-display" class="level-num">01</span>
+        </div>
+        <div id="sector-name" class="sector-name">ORION OUTER BELT</div>
+        <div class="wave-progress-track">
+          <div id="wave-progress-fill" class="wave-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-panel hud-right">
+        <div class="score-group">
+          <div class="score-line">
+            <span class="stat-label">SCORE</span>
+            <span id="score-display" class="score-val">000000</span>
+          </div>
+          <div class="score-meta">
+            <span id="combo-badge" class="combo-badge hidden">x1.0</span>
+            <span class="high-score-line">HI <span id="highscore-display">000000</span></span>
+          </div>
+        </div>
+        <div class="hud-controls-mini">
+          <button id="btn-autofire" class="icon-btn" title="Toggle Auto-Fire [F]" aria-label="Toggle Auto-Fire">AUTO: OFF</button>
+          <button id="btn-mute" class="icon-btn" title="Toggle Audio [M]" aria-label="Toggle Audio">SFX: ON</button>
+          <button id="btn-pause" class="icon-btn" title="Pause [P]" aria-label="Pause Game">II</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Boss Health Bar -->
+    <div id="boss-hud" class="boss-hud hidden">
+      <div class="boss-header">
+        <span id="boss-name" class="boss-name">DREADNOUGHT CORE</span>
+        <span id="boss-hp-pct" class="boss-hp-pct">100%</span>
+      </div>
+      <div class="boss-bar-track">
+        <div id="boss-hp-fill" class="boss-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Active Status Banner (Overdrive / Level Transition / Boss Warning) -->
+    <div id="center-banner" class="center-banner hidden">
+      <div id="banner-kicker" class="banner-kicker">SECTOR CLEAR</div>
+      <div id="banner-title" class="banner-title">APPROACHING SECTOR 02</div>
+      <div id="banner-sub" class="banner-sub">HOSTILE DENSITY INCREASING</div>
+    </div>
+
+    <!-- Bottom Weapon Selector HUD -->
+    <footer id="hud-bottom" class="hud-layer hidden">
+      <div id="overdrive-pill" class="overdrive-pill hidden">
+        <span>OVERDRIVE ACTIVE</span>
+        <span id="overdrive-timer">10.0s</span>
+      </div>
+      <div class="weapon-dock" role="toolbar" aria-label="Weapon Modes">
+        <button class="weapon-slot active" data-weapon="0" title="Pulse Laser [1]">
+          <span class="slot-key">1</span>
+          <span class="slot-icon icon-pulse"></span>
+          <span class="slot-info">
+            <span class="slot-name">PULSE LASER</span>
+            <span class="slot-desc">Rapid Twin Bolts</span>
+          </span>
+        </button>
+        <button class="weapon-slot" data-weapon="1" title="Spread Vulcan [2]">
+          <span class="slot-key">2</span>
+          <span class="slot-icon icon-spread"></span>
+          <span class="slot-info">
+            <span class="slot-name">SPREAD VULCAN</span>
+            <span class="slot-desc">Wide Multi-Arc</span>
+          </span>
+        </button>
+        <button class="weapon-slot" data-weapon="2" title="Homing Missiles [3]">
+          <span class="slot-key">3</span>
+          <span class="slot-icon icon-homing"></span>
+          <span class="slot-info">
+            <span class="slot-name">SEEKER PODS</span>
+            <span class="slot-desc">Homing Missiles</span>
+          </span>
+        </button>
+        <button class="weapon-slot" data-weapon="3" title="Plasma Railgun [4]">
+          <span class="slot-key">4</span>
+          <span class="slot-icon icon-rail"></span>
+          <span class="slot-info">
+            <span class="slot-name">PLASMA LANCE</span>
+            <span class="slot-desc">Piercing Beam</span>
+          </span>
+        </button>
+        <div class="tier-badge">
+          <span class="tier-label">WPN TIER</span>
+          <span id="weapon-tier-val" class="tier-val">MK I</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Start / Title Screen Overlay -->
+    <div id="overlay-start" class="modal-overlay">
+      <div class="modal-card start-card">
+        <div class="title-eyebrow">DEEP SPACE INTERCEPTOR</div>
+        <h1 class="game-title">ASTRAL <span>VANGUARD</span></h1>
+        <p class="game-subtitle">
+          Pilot an experimental starfighter through escalating alien sectors. Switch between four distinct weapon systems on the fly, dodge incoming barrages, and defeat sector Dreadnoughts.
+        </p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <h3>FLIGHT CONTROLS</h3>
+            <ul>
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Move Ship</li>
+              <li><kbd>SPACE</kbd> or <kbd>CLICK</kbd> Fire Weapons (<kbd>F</kbd> Auto-Fire)</li>
+              <li><kbd>SHIFT</kbd> Phase Dash (Brief Invulnerability)</li>
+              <li><kbd>X</kbd> or <kbd>B</kbd> Detonate Nova Bomb</li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>ARSENAL &amp; UPGRADES</h3>
+            <ul>
+              <li><kbd>1</kbd> <strong>Pulse Laser</strong> — Fast precision bolts</li>
+              <li><kbd>2</kbd> <strong>Spread Vulcan</strong> — Wide crowd-clearing fan</li>
+              <li><kbd>3</kbd> <strong>Seeker Pods</strong> — Auto-locking splash missiles</li>
+              <li><kbd>4</kbd> <strong>Plasma Lance</strong> — Armor-piercing rail beam</li>
+              <li class="hint-line">Use <kbd>Q</kbd>/<kbd>E</kbd> or Mouse Wheel to cycle weapons. Collect drops to upgrade to <strong>MK III</strong> and summon <strong>Allied Wingmen &amp; Gunships</strong> (up to 6 ships)!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start" class="primary-btn">LAUNCH MISSION</button>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-autofire-start" />
+            <span>Enable Auto-Fire</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-music-start" checked />
+            <span>Synth Soundtrack</span>
+          </label>
+        </div>
+        <div class="best-score-footer">HIGH SCORE: <span id="start-highscore">0</span></div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="overlay-pause" class="modal-overlay hidden">
+      <div class="modal-card compact-card">
+        <div class="title-eyebrow">SYSTEM STANDBY</div>
+        <h2 class="modal-heading">MISSION PAUSED</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" class="primary-btn">RESUME FLIGHT</button>
+          <button id="btn-restart-pause" class="secondary-btn">RESTART MISSION</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-gameover" class="modal-overlay hidden">
+      <div class="modal-card compact-card">
+        <div class="title-eyebrow danger">SIGNAL LOST</div>
+        <h2 class="modal-heading">STARFIGHTER DESTROYED</h2>
+        <div class="stats-summary">
+          <div class="summary-item">
+            <span class="summary-label">FINAL SCORE</span>
+            <span id="go-score" class="summary-val">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">SECTOR REACHED</span>
+            <span id="go-level" class="summary-val">1</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">HOSTILES CLEARED</span>
+            <span id="go-kills" class="summary-val">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">HIGH SCORE</span>
+            <span id="go-highscore" class="summary-val highlight">0</span>
+          </div>
+        </div>
+        <div id="new-record-tag" class="new-record hidden">NEW GALACTIC RECORD!</div>
+        <div class="modal-actions">
+          <button id="btn-retry" class="primary-btn">RELAUNCH [ENTER]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/weapons.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
